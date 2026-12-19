@@ -1,0 +1,23 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+*.ipch
+x64/
+x86/
+Debug/
+Release/
+*.tlog
+*.log
+
+# Compiled C / GCC / Makefile outputs
+*.o
+*.out
+*.exe
+supermarket
+
+# OS files
+.DS_Store
+Thumbs.db
