@@ -12,5 +12,3 @@ typedef enum
     eExit
     
 } eMenuOptions;
-
-#define EXIT_OPTION eExit

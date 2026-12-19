@@ -7,37 +7,46 @@
 #include <math.h>
 #include "General.h"
 
-char* myGets(char* buffer, int size) {
-    size_t length;
-    int ch;
-
-    if (!buffer || size < 2 || !fgets(buffer, size, stdin)) {
-        return NULL;
+static void skipRestOfLine(int ch) {
+    while (ch != '\n' && ch != EOF) {
+        ch = getchar();
     }
+}
 
-    length = strlen(buffer);
+static void stripLineEnd(char* buffer) {
+    size_t length = strlen(buffer);
+
     if (length && buffer[length - 1] == '\n') {
         buffer[--length] = '\0';
     }
-    else if (!feof(stdin)) {
-        ch = getchar();
-        if (ch == '\r') {
-            ch = getchar();
-            if (ch == '\n' || ch == EOF) {
-                return buffer;
-            }
-        }
-        if (ch != '\n' && ch != EOF) {
-            while (ch != '\n' && ch != EOF) {
-                ch = getchar();
-            }
-            return NULL;
-        }
-    }
-
     if (length && buffer[length - 1] == '\r') {
         buffer[length - 1] = '\0';
     }
+}
+
+/* Returns 1 if the line did not fit in the buffer (the rest of it is discarded). */
+static int lineWasTruncated(const char* buffer) {
+    size_t length = strlen(buffer);
+    int ch;
+
+    if ((length && buffer[length - 1] == '\n') || feof(stdin)) return 0;
+    ch = getchar();
+    if (ch == '\r') {
+        ch = getchar();
+    }
+    if (ch == '\n' || ch == EOF) return 0;
+    skipRestOfLine(ch);
+    return 1;
+}
+
+char* myGets(char* buffer, int size) {
+    if (!buffer || size < 2 || !fgets(buffer, size, stdin)) {
+        return NULL;
+    }
+    if (lineWasTruncated(buffer)) {
+        return NULL;
+    }
+    stripLineEnd(buffer);
     return buffer;
 }
 
@@ -114,22 +123,14 @@ int readFloatValue(const char* prompt, float* value) {
     return 1;
 }
 
-float getPositiveFloat(const char* msg) {
-    float value;
-
+int getIntInRange(const char* prompt, int minimum, int maximum, int* value) {
     while (1) {
-        if (readFloatValue(msg, &value) && value > 0) return value;
-        if (feof(stdin)) return 0;
-        puts("Enter a valid number greater than zero.");
-    }
-}
-
-int getPositiveInt(const char* msg) {
-    int value;
-
-    while (1) {
-        if (readIntValue(msg, &value) && value > 0) return value;
-        if (feof(stdin)) return 0;
-        puts("Enter a valid integer greater than zero.");
+        if (!readIntValue(prompt, value)) {
+            if (feof(stdin)) return 0;
+            puts("Invalid input. Try again.");
+            continue;
+        }
+        if (*value >= minimum && *value <= maximum) return 1;
+        printf("Enter a value between %d and %d.\n", minimum, maximum);
     }
 }

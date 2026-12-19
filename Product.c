@@ -27,6 +27,25 @@ int isValidProductBarcode(const char* barcode) {
     return 1;
 }
 
+/* Returns 1 for a valid barcode, 0 for an invalid one (message printed), -1 on end of input. */
+int inputProductBarcode(char* barcode) {
+    char input[MAX_STR_LEN];
+
+    printf("Enter product barcode: ");
+    fflush(stdout);
+    if (!myGets(input, sizeof(input))) {
+        if (feof(stdin)) return -1;
+        puts("Barcode is too long.");
+        return 0;
+    }
+    if (!isValidProductBarcode(input)) {
+        puts("Invalid barcode. Use a valid 7-character barcode.");
+        return 0;
+    }
+    strcpy(barcode, input);
+    return 1;
+}
+
 static int inputProductName(Product* pProduct) {
     char name[MAX_STR_LEN];
 
@@ -110,7 +129,7 @@ int inputProductDetails(Product* pProduct, ProductType type, const char* barcode
         !inputProductStock(pProduct)) {
         return 0;
     }
-    return inputDate(&pProduct->expirationDate);
+    return inputDate(&pProduct->expirationDate, "Enter expiration date (DDMMYYYY): ");
 }
 
 void printProduct(const Product* pProduct) {

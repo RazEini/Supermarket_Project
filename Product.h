@@ -21,6 +21,7 @@ typedef struct
 void initProduct(Product* pProduct);
 const char* getProductTypePrefix(ProductType type);
 int isValidProductBarcode(const char* barcode);
+int inputProductBarcode(char* barcode);
 int inputProductDetails(Product* pProduct, ProductType type, const char* barcode);
 void printProduct(const Product* pProduct);
 void freeProduct(Product* pProduct);

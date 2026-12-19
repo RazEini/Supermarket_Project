@@ -5,13 +5,13 @@
 
 typedef struct
 {
-    int	day;
-    int	month;
-    int	year;
+    int day;
+    int month;
+    int year;
 
 }Date;
 
-int	initDate(Date* pDate);
-int	isValidDate(int day, int month, int year);
-int inputDate(Date* pDate);
+int initDate(Date* pDate);
+int isValidDate(int day, int month, int year);
+int inputDate(Date* pDate, const char* prompt);
 void printDate(const Date* pDate);

@@ -49,14 +49,14 @@ static int parseDateString(const char* text, Date* pDate) {
     return 1;
 }
 
-int inputDate(Date* pDate){
+int inputDate(Date* pDate, const char* prompt) {
     char input[MAX_STR_LEN];
 
-    if (!pDate) {
+    if (!pDate || !prompt) {
         return 0;
     }
     while (1) {
-        printf("Enter expiration date (DDMMYYYY): ");
+        printf("%s", prompt);
         fflush(stdout);
         if (!myGets(input, sizeof(input))) {
             puts("Invalid or overlong date. Try again.");

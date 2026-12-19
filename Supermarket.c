@@ -1,46 +1,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h>
 #include <limits.h>
 #include <time.h>
 #include "Supermarket.h"
 #include "General.h"
 #include "main.h"
 
-static int chooseValue(const char* prompt, int minimum, int maximum, int* value) {
-    while (1) {
-        if (!readIntValue(prompt, value)) {
-            if (feof(stdin)) return 0;
-            puts("Invalid input. Try again.");
-            continue;
-        }
-        if (*value >= minimum && *value <= maximum) return 1;
-        printf("Enter a value between %d and %d.\n", minimum, maximum);
-    }
-}
-
-static int readBarcode(char* barcode) {
-    char input[MAX_STR_LEN];
-
-    while (1) {
-        printf("Enter product barcode: ");
-        fflush(stdout);
-        if (!myGets(input, sizeof(input))) {
-            if (feof(stdin)) return 0;
-            puts("Barcode is too long. Try again.");
-            continue;
-        }
-        if (!isValidProductBarcode(input)) {
-            puts("Invalid barcode. Use a valid 7-character barcode.");
-            continue;
-        }
-        strcpy(barcode, input);
-        return 1;
-    }
-}
-
-Product* getProductFromUser(SuperMarket* pMarket, const char* barcode) {
+Product* findProductByBarcode(const SuperMarket* pMarket, const char* barcode) {
     if (!pMarket || !barcode) return NULL;
     for (int i = 0; i < pMarket->productCount; i++) {
         if (strcmp(pMarket->products[i]->barcode, barcode) == 0) {
@@ -50,14 +17,14 @@ Product* getProductFromUser(SuperMarket* pMarket, const char* barcode) {
     return NULL;
 }
 
-static int generateUniqueBarcode(SuperMarket* pMarket, ProductType type, char* barcode) {
+static int generateUniqueBarcode(const SuperMarket* pMarket, ProductType type, char* barcode) {
     const char* prefix = getProductTypePrefix(type);
     int start = rand() % 90000;
 
     for (int i = 0; i < 90000; i++) {
         int number = 10000 + (start + i) % 90000;
         snprintf(barcode, PRODUCT_BARCODE_SIZE, "%s%05d", prefix, number);
-        if (!getProductFromUser(pMarket, barcode)) return 1;
+        if (!findProductByBarcode(pMarket, barcode)) return 1;
     }
     return 0;
 }
@@ -76,7 +43,7 @@ static int readProductType(ProductType* pType) {
     int choice;
 
     puts("Types: 1-SH Shelf, 2-FZ Frozen, 3-FR Fridge, 4-FV Fruit/Vegetable");
-    if (!chooseValue("Product type: ", 1, eNofProducts, &choice)) return 0;
+    if (!getIntInRange("Product type: ", 1, eNofProducts, &choice)) return 0;
     *pType = (ProductType)(choice - 1);
     return 1;
 }
@@ -107,8 +74,8 @@ static int addStockToProduct(SuperMarket* pMarket) {
     int amount;
     int available;
 
-    if (!readBarcode(barcode)) return 0;
-    pProduct = getProductFromUser(pMarket, barcode);
+    if (inputProductBarcode(barcode) <= 0) return 0;
+    pProduct = findProductByBarcode(pMarket, barcode);
     if (!pProduct) {
         puts("No product has that barcode.");
         return 0;
@@ -118,7 +85,7 @@ static int addStockToProduct(SuperMarket* pMarket) {
         puts("The stock count cannot be increased further.");
         return 0;
     }
-    if (!chooseValue("Quantity to add: ", 1, available, &amount)) return 0;
+    if (!getIntInRange("Quantity to add: ", 1, available, &amount)) return 0;
     pProduct->stock += amount;
     return 1;
 }
@@ -128,16 +95,22 @@ int addProduct(SuperMarket* pMarket) {
 
     if (!pMarket) return 0;
     if (!pMarket->productCount) return createNewProduct(pMarket);
-    if (!chooseValue("1-New product, 2-Restock existing product: ", 1, 2, &choice)) return 0;
+    if (!getIntInRange("1-New product, 2-Restock existing product: ", 1, 2, &choice)) return 0;
     return choice == 1 ? createNewProduct(pMarket) : addStockToProduct(pMarket);
 }
 
-int customerIdExists(const SuperMarket* pMarket, const char* id) {
-    if (!pMarket || !id) return 0;
+static Customer* findCustomerById(const SuperMarket* pMarket, const char* id) {
+    if (!pMarket || !id) return NULL;
     for (int i = 0; i < pMarket->customerCount; i++) {
-        if (strcmp(pMarket->customers[i].id, id) == 0) return 1;
+        if (strcmp(pMarket->customers[i].id, id) == 0) {
+            return &pMarket->customers[i];
+        }
     }
-    return 0;
+    return NULL;
+}
+
+int customerIdExists(const SuperMarket* pMarket, const char* id) {
+    return findCustomerById(pMarket, id) != NULL;
 }
 
 static int readUniqueCustomerId(SuperMarket* pMarket, char* id) {
@@ -210,17 +183,9 @@ void printAllCustomers(const SuperMarket* pMarket) {
     }
 }
 
-static Customer* findCustomerById(SuperMarket* pMarket, const char* id) {
-    for (int i = 0; i < pMarket->customerCount; i++) {
-        if (strcmp(pMarket->customers[i].id, id) == 0) {
-            return &pMarket->customers[i];
-        }
-    }
-    return NULL;
-}
-
-static Customer* promptRegisteredCustomer(SuperMarket* pMarket) {
+static Customer* promptRegisteredCustomer(const SuperMarket* pMarket) {
     char id[MAX_ID_LENGTH];
+    Customer* pCustomer;
 
     while (1) {
         if (!inputCustomerId(id)) {
@@ -228,7 +193,7 @@ static Customer* promptRegisteredCustomer(SuperMarket* pMarket) {
             puts("ID must contain exactly 9 digits.");
             continue;
         }
-        Customer* pCustomer = findCustomerById(pMarket, id);
+        pCustomer = findCustomerById(pMarket, id);
         if (pCustomer) return pCustomer;
         puts("No registered customer has that ID.");
     }
@@ -243,7 +208,7 @@ static int readMenuOption(int* pOption) {
     puts(" 5-Print cart        6-Pay/cancel");
     puts(" 7-Products by type  8-Exit");
     puts("------------------------------------------------");
-    if (!chooseValue("Option: ", 1, eExit, pOption)) {
+    if (!getIntInRange("Option: ", 1, eExit, pOption)) {
         if (feof(stdin)) {
             *pOption = eExit;
             return 1;
@@ -253,69 +218,28 @@ static int readMenuOption(int* pOption) {
     return 1;
 }
 
-int printProductByType(SuperMarket* pMarket) {
+int printProductByType(const SuperMarket* pMarket) {
     ProductType type;
+    int found = 0;
 
     if (!pMarket || !readProductType(&type)) return 0;
     puts("\n---------------- PRODUCTS BY TYPE -------------");
     for (int i = 0; i < pMarket->productCount; i++) {
-        if (pMarket->products[i]->type == type) printProduct(pMarket->products[i]);
-    }
-    return 1;
-}
-
-static Product* selectProductForShopping(SuperMarket* pMarket) {
-    char barcode[PRODUCT_BARCODE_SIZE];
-    Product* pProduct;
-
-    while (1) {
-        if (!readBarcode(barcode)) return NULL;
-        pProduct = getProductFromUser(pMarket, barcode);
-        if (pProduct) return pProduct;
-        puts("No product has that barcode.");
-    }
-}
-
-static int readPurchaseQuantity(int stock, int* pAmount) {
-    while (stock > 0) {
-        if (!readIntValue("Quantity to buy: ", pAmount)) {
-            if (feof(stdin)) return 0;
-            puts("Enter a whole number.");
-            continue;
+        if (pMarket->products[i]->type == type) {
+            printProduct(pMarket->products[i]);
+            found++;
         }
-        if (*pAmount > 0 && *pAmount <= stock) return 1;
-        printf("Quantity must be between 1 and %d.\n", stock);
     }
-    puts("This product is out of stock.");
-    return 0;
-}
-
-static int ensureCustomerCart(Customer* pCustomer) {
-    if (pCustomer->pCart) return 1;
-    pCustomer->pCart = (ShoppingCart*)malloc(sizeof(*pCustomer->pCart));
-    if (!pCustomer->pCart) return 0;
-    initCart(pCustomer->pCart);
+    if (!found) puts("No products of this type.");
     return 1;
 }
 
-static int addSelectedProduct(SuperMarket* pMarket, Customer* pCustomer) {
-    Product* pProduct = selectProductForShopping(pMarket);
-    int amount;
-
-    if (!pProduct || !readPurchaseQuantity(pProduct->stock, &amount)) return 0;
-    if (!ensureCustomerCart(pCustomer)) return 0;
-    if (!addItemToCart(pCustomer->pCart, pProduct->barcode, pProduct->price, amount)) {
-        return 0;
-    }
-    pProduct->stock -= amount;
-    return 1;
-}
-
-static int askContinueShopping(void) {
+/* Returns 1 for yes, 0 for no, -1 on end of input. */
+static int askYesNo(const char* prompt) {
     char answer[16];
 
     while (1) {
-        printf("Continue shopping? (y/n): ");
+        printf("%s", prompt);
         fflush(stdout);
         if (!myGets(answer, sizeof(answer))) {
             if (feof(stdin)) return -1;
@@ -328,9 +252,74 @@ static int askContinueShopping(void) {
     }
 }
 
+/* Returns 1 if a product was selected, 0 if not (message printed), -1 on end of input. */
+static int selectProduct(const SuperMarket* pMarket, Product** ppProduct) {
+    char barcode[PRODUCT_BARCODE_SIZE];
+    int status = inputProductBarcode(barcode);
+
+    if (status <= 0) return status;
+    *ppProduct = findProductByBarcode(pMarket, barcode);
+    if (!*ppProduct) {
+        puts("No product has that barcode.");
+        return 0;
+    }
+    return 1;
+}
+
+/* Returns 1 if a quantity was read, 0 if the product is out of stock, -1 on end of input. */
+static int readPurchaseQuantity(int stock, int* pAmount) {
+    if (stock <= 0) {
+        puts("This product is out of stock.");
+        return 0;
+    }
+    while (1) {
+        if (!readIntValue("Quantity to buy: ", pAmount)) {
+            if (feof(stdin)) return -1;
+            puts("Enter a whole number.");
+            continue;
+        }
+        if (*pAmount > 0 && *pAmount <= stock) return 1;
+        printf("Quantity must be between 1 and %d.\n", stock);
+    }
+}
+
+static int ensureCustomerCart(Customer* pCustomer) {
+    if (pCustomer->pCart) return 1;
+    pCustomer->pCart = (ShoppingCart*)malloc(sizeof(*pCustomer->pCart));
+    if (!pCustomer->pCart) return 0;
+    initCart(pCustomer->pCart);
+    return 1;
+}
+
+/* Returns 1 if a product was added, 0 if nothing was added, -1 on a fatal error. */
+static int addSelectedProduct(SuperMarket* pMarket, Customer* pCustomer) {
+    Product* pProduct;
+    int amount;
+    int status = selectProduct(pMarket, &pProduct);
+
+    if (status <= 0) return status;
+    status = readPurchaseQuantity(pProduct->stock, &amount);
+    if (status <= 0) return status;
+    if (!ensureCustomerCart(pCustomer) ||
+        !addItemToCart(pCustomer->pCart, pProduct->barcode, pProduct->price, amount)) {
+        return -1;
+    }
+    pProduct->stock -= amount;
+    return 1;
+}
+
+static int shoppingLoop(SuperMarket* pMarket, Customer* pCustomer) {
+    int answer = askYesNo("Do you want to buy a product? (y/n): ");
+
+    while (answer == 1) {
+        if (addSelectedProduct(pMarket, pCustomer) < 0) return 0;
+        answer = askYesNo("Continue shopping? (y/n): ");
+    }
+    return answer == 0;
+}
+
 static int startShopping(SuperMarket* pMarket) {
     Customer* pCustomer;
-    int answer;
 
     if (!pMarket->customerCount) {
         puts("Register a customer first.");
@@ -343,35 +332,38 @@ static int startShopping(SuperMarket* pMarket) {
     pCustomer = promptRegisteredCustomer(pMarket);
     if (!pCustomer) return 0;
     printAllProducts(pMarket);
-    while (1) {
-        if (!addSelectedProduct(pMarket, pCustomer)) return 0;
-        answer = askContinueShopping();
-        if (answer <= 0) return answer == 0;
-    }
+    return shoppingLoop(pMarket, pCustomer);
 }
 
-static int printCustomerCart(SuperMarket* pMarket) {
+static Customer* promptCustomerWithCart(const SuperMarket* pMarket) {
     Customer* pCustomer;
 
     if (!pMarket->customerCount) {
         puts("There are no registered customers.");
-        return 0;
+        return NULL;
     }
     pCustomer = promptRegisteredCustomer(pMarket);
-    if (!pCustomer) return 0;
+    if (!pCustomer) return NULL;
     if (!pCustomer->pCart || !pCustomer->pCart->distinctItems) {
         puts("This customer has no items in the cart.");
-        return 0;
+        return NULL;
     }
+    return pCustomer;
+}
+
+static int printCustomerCart(const SuperMarket* pMarket) {
+    Customer* pCustomer = promptCustomerWithCart(pMarket);
+
+    if (!pCustomer) return 0;
     puts("\n------------------ SHOPPING CART ----------------");
     printShoppingCart(pCustomer->pCart);
     puts("------------------------------------------------");
     return 1;
 }
 
-static int canRestoreCartStock(SuperMarket* pMarket, const ShoppingCart* pCart) {
+static int canRestoreCartStock(const SuperMarket* pMarket, const ShoppingCart* pCart) {
     for (int i = 0; i < pCart->distinctItems; i++) {
-        Product* pProduct = getProductFromUser(pMarket, pCart->items[i]->barcode);
+        Product* pProduct = findProductByBarcode(pMarket, pCart->items[i]->barcode);
         if (!pProduct || pProduct->stock > INT_MAX - pCart->items[i]->count) return 0;
     }
     return 1;
@@ -379,7 +371,7 @@ static int canRestoreCartStock(SuperMarket* pMarket, const ShoppingCart* pCart) 
 
 static void restoreCartStock(SuperMarket* pMarket, const ShoppingCart* pCart) {
     for (int i = 0; i < pCart->distinctItems; i++) {
-        Product* pProduct = getProductFromUser(pMarket, pCart->items[i]->barcode);
+        Product* pProduct = findProductByBarcode(pMarket, pCart->items[i]->barcode);
         pProduct->stock += pCart->items[i]->count;
     }
 }
@@ -388,7 +380,7 @@ static int resolveCustomerCart(SuperMarket* pMarket, Customer* pCustomer) {
     int action;
 
     printShoppingCart(pCustomer->pCart);
-    if (!chooseValue("1-Pay, 2-Cancel purchase: ", 1, 2, &action)) return 0;
+    if (!getIntInRange("1-Pay, 2-Cancel purchase: ", 1, 2, &action)) return 0;
     if (action == 2) {
         if (!canRestoreCartStock(pMarket, pCustomer->pCart)) return 0;
         restoreCartStock(pMarket, pCustomer->pCart);
@@ -403,18 +395,9 @@ static int resolveCustomerCart(SuperMarket* pMarket, Customer* pCustomer) {
 }
 
 static int manageCustomerCart(SuperMarket* pMarket) {
-    Customer* pCustomer;
+    Customer* pCustomer = promptCustomerWithCart(pMarket);
 
-    if (!pMarket->customerCount) {
-        puts("There are no registered customers.");
-        return 0;
-    }
-    pCustomer = promptRegisteredCustomer(pMarket);
     if (!pCustomer) return 0;
-    if (!pCustomer->pCart || !pCustomer->pCart->distinctItems) {
-        puts("This customer has no items in the cart.");
-        return 0;
-    }
     return resolveCustomerCart(pMarket, pCustomer);
 }
 
