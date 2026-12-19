@@ -234,7 +234,6 @@ int printProductByType(const SuperMarket* pMarket) {
     return 1;
 }
 
-/* Returns 1 for yes, 0 for no, -1 on end of input. */
 static int askYesNo(const char* prompt) {
     char answer[16];
 
@@ -252,7 +251,6 @@ static int askYesNo(const char* prompt) {
     }
 }
 
-/* Returns 1 if a product was selected, 0 if not (message printed), -1 on end of input. */
 static int selectProduct(const SuperMarket* pMarket, Product** ppProduct) {
     char barcode[PRODUCT_BARCODE_SIZE];
     int status = inputProductBarcode(barcode);
@@ -266,7 +264,6 @@ static int selectProduct(const SuperMarket* pMarket, Product** ppProduct) {
     return 1;
 }
 
-/* Returns 1 if a quantity was read, 0 if the product is out of stock, -1 on end of input. */
 static int readPurchaseQuantity(int stock, int* pAmount) {
     if (stock <= 0) {
         puts("This product is out of stock.");
@@ -291,7 +288,6 @@ static int ensureCustomerCart(Customer* pCustomer) {
     return 1;
 }
 
-/* Returns 1 if a product was added, 0 if nothing was added, -1 on a fatal error. */
 static int addSelectedProduct(SuperMarket* pMarket, Customer* pCustomer) {
     Product* pProduct;
     int amount;

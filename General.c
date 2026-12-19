@@ -24,7 +24,6 @@ static void stripLineEnd(char* buffer) {
     }
 }
 
-/* Returns 1 if the line did not fit in the buffer (the rest of it is discarded). */
 static int lineWasTruncated(const char* buffer) {
     size_t length = strlen(buffer);
     int ch;

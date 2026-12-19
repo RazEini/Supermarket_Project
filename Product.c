@@ -27,7 +27,6 @@ int isValidProductBarcode(const char* barcode) {
     return 1;
 }
 
-/* Returns 1 for a valid barcode, 0 for an invalid one (message printed), -1 on end of input. */
 int inputProductBarcode(char* barcode) {
     char input[MAX_STR_LEN];
 
