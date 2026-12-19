@@ -20,7 +20,7 @@ int inputCustomerId(char* id) {
     if (!id) {
         return 0;
     }
-    printf("Enter customer ID (9 digits): ");
+    printf("Enter customer ID (%d digits): ", CUSTOMER_ID_LENGTH);
     fflush(stdout);
     if (!myGets(input, sizeof(input)) || strlen(input) != CUSTOMER_ID_LENGTH) {
         return 0;
@@ -99,7 +99,7 @@ int inputCustomerName(Customer* pCustomer) {
     if (!pCustomer) return 0;
     if (!readNormalizedNamePart("Enter first name: ", first, sizeof(first)) ||
         !readNormalizedNamePart("Enter last name: ", last, sizeof(last))) return 0;
-    size = strlen(first) + strlen(last) + 4;
+    size = strlen(first) + strlen(last) + NAME_JOIN_EXTRA;
     pCustomer->name = (char*)malloc(size);
     if (!pCustomer->name) return 0;
     snprintf(pCustomer->name, size, "%s - %s", first, last);

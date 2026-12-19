@@ -46,15 +46,25 @@ int addItemToCart(ShoppingCart* pCart, const char* barcode, float price, int cou
     return 1;
 }
 
-float printShoppingCart(const ShoppingCart* pCart) {
+float calcCartTotal(const ShoppingCart* pCart) {
     float total = 0.0f;
+
+    if (!pCart) return 0.0f;
+    for (int i = 0; i < pCart->distinctItems; i++) {
+        total += pCart->items[i]->price * pCart->items[i]->count;
+    }
+    return total;
+}
+
+float printShoppingCart(const ShoppingCart* pCart) {
+    float total;
 
     if (!pCart) return 0.0f;
     puts("Shopping cart:");
     for (int i = 0; i < pCart->distinctItems; i++) {
         printItem(pCart->items[i]);
-        total += pCart->items[i]->price * pCart->items[i]->count;
     }
+    total = calcCartTotal(pCart);
     printf("Total: %.2f\n", total);
     return total;
 }

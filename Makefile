@@ -19,7 +19,7 @@ ShoppingCart.o: ShoppingCart.c ShoppingCart.h ShoppingItem.h Product.h \
  Date.h General.h
 ShoppingItem.o: ShoppingItem.c ShoppingItem.h Product.h Date.h
 Supermarket.o: Supermarket.c Supermarket.h Customer.h ShoppingCart.h \
- ShoppingItem.h Product.h Date.h General.h
+ ShoppingItem.h Product.h Date.h General.h main.h
 
 
 clean: 

@@ -38,7 +38,7 @@ int inputProductBarcode(char* barcode) {
         return 0;
     }
     if (!isValidProductBarcode(input)) {
-        puts("Invalid barcode. Use a valid 7-character barcode.");
+        printf("Invalid barcode. Use a valid %d-character barcode.\n", PRODUCT_BARCODE_LENGTH);
         return 0;
     }
     strcpy(barcode, input);
@@ -49,7 +49,7 @@ static int inputProductName(Product* pProduct) {
     char name[MAX_STR_LEN];
 
     while (1) {
-        printf("Enter product name (up to 20 characters): ");
+        printf("Enter product name (up to %d characters): ", MAX_PRODUCT_NAME_LENGTH);
         fflush(stdout);
         if (!myGets(name, sizeof(name))) {
             if (feof(stdin)) return 0;

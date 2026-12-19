@@ -66,7 +66,7 @@ int inputDate(Date* pDate, const char* prompt) {
         if (parseDateString(input, pDate)) {
             return 1;
         }
-        puts("Invalid date. Enter 8 digits for a valid date from 2026 to 2040.");
+        printf("Invalid date. Enter 8 digits for a valid date from %d to %d.\n", MIN_YEAR, MAX_YEAR);
     }
 }
 

@@ -7,6 +7,9 @@
 #include "General.h"
 #include "main.h"
 
+#define BARCODE_MIN_NUMBER 10000
+#define BARCODE_NUMBER_RANGE 90000
+
 Product* findProductByBarcode(const SuperMarket* pMarket, const char* barcode) {
     if (!pMarket || !barcode) return NULL;
     for (int i = 0; i < pMarket->productCount; i++) {
@@ -19,10 +22,10 @@ Product* findProductByBarcode(const SuperMarket* pMarket, const char* barcode) {
 
 static int generateUniqueBarcode(const SuperMarket* pMarket, ProductType type, char* barcode) {
     const char* prefix = getProductTypePrefix(type);
-    int start = rand() % 90000;
+    int start = rand() % BARCODE_NUMBER_RANGE;
 
-    for (int i = 0; i < 90000; i++) {
-        int number = 10000 + (start + i) % 90000;
+    for (int i = 0; i < BARCODE_NUMBER_RANGE; i++) {
+        int number = BARCODE_MIN_NUMBER + (start + i) % BARCODE_NUMBER_RANGE;
         snprintf(barcode, PRODUCT_BARCODE_SIZE, "%s%05d", prefix, number);
         if (!findProductByBarcode(pMarket, barcode)) return 1;
     }
@@ -117,7 +120,7 @@ static int readUniqueCustomerId(SuperMarket* pMarket, char* id) {
     while (1) {
         if (!inputCustomerId(id)) {
             if (feof(stdin)) return 0;
-            puts("ID must contain exactly 9 digits.");
+            printf("ID must contain exactly %d digits.\n", CUSTOMER_ID_LENGTH);
             continue;
         }
         if (!customerIdExists(pMarket, id)) return 1;
@@ -190,7 +193,7 @@ static Customer* promptRegisteredCustomer(const SuperMarket* pMarket) {
     while (1) {
         if (!inputCustomerId(id)) {
             if (feof(stdin)) return NULL;
-            puts("ID must contain exactly 9 digits.");
+            printf("ID must contain exactly %d digits.\n", CUSTOMER_ID_LENGTH);
             continue;
         }
         pCustomer = findCustomerById(pMarket, id);
@@ -235,7 +238,7 @@ int printProductByType(const SuperMarket* pMarket) {
 }
 
 static int askYesNo(const char* prompt) {
-    char answer[16];
+    char answer[YES_NO_BUF_SIZE];
 
     while (1) {
         printf("%s", prompt);
