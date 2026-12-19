@@ -96,19 +96,3 @@ Supermarket_Project/
 * \[x\] **Part 2 (Current):** Core supermarket system, dynamic arrays, input validation, and shopping cart management.
 * \[ \] **Part 3:** *Upcoming assignment requirements.*
 * \[ \] **Part 4:** *Upcoming assignment requirements.*
-
----
-
-## Git Workflow Tips
-
-To keep each assignment part clean and organized:
-
-```bash
-# Start working on Part 3 in a new branch
-git checkout -b part-3
-
-# Commit your changes as you progress
-git add .
-git commit -m "Implement Part 3 features"
-git push -u origin part-3
-```
