@@ -33,7 +33,10 @@ This repository serves as the clean, ongoing codebase for the course assignment,
 ```text
 Supermarket_Project/
 ├── main.c / main.h                 # Program entry point & menu enum
-├── Supermarket.c / Supermarket.h   # Core store logic, menu loop, and flow control
+├── Supermarket.c / Supermarket.h   # Store lifecycle and menu flow
+├── Inventory.c / Inventory.h       # Product inventory, adding/restocking, and filtering
+├── CustomerManagement.c / .h       # Customer registration and listing
+├── Shopping.c / Shopping.h         # Shopping sessions and cart checkout/cancellation
 ├── Customer.c / Customer.h         # Customer struct, ID/name validation, and memory management
 ├── Product.c / Product.h           # Product struct, barcode validation, and category helpers
 ├── Date.c / Date.h                 # Date struct, parsing, and validation (2026–2040)

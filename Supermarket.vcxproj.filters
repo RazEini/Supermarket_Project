@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <Filter Include="Source Files">
@@ -18,6 +18,9 @@
     <ClCompile Include="Customer.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="CustomerManagement.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Product.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -27,10 +30,16 @@
     <ClCompile Include="General.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Inventory.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="main.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="ShoppingCart.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Shopping.c">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="ShoppingItem.c">
@@ -44,6 +53,9 @@
     <ClInclude Include="Customer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="CustomerManagement.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Product.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -53,10 +65,16 @@
     <ClInclude Include="General.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Inventory.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="main.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ShoppingCart.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Shopping.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="ShoppingItem.h">
